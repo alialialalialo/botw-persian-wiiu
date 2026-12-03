@@ -35,6 +35,49 @@ def sharpen_dots(ink,im,rx,r,cellh):
         bx=min(max(bx,0),max(0,W-tw)); by=min(max(by,0),max(0,H-th))
         out[by:by+th,bx:bx+tw]=255; boxes.append((bx,by,tw,th))
     return out
+
+import shape as _shape
+DOTSPEC={0x628:(1,'b'),0x67e:(3,'b'),0x64a:(2,'b'),0x6cc:(2,'b'),0x62c:(1,'b'),
+ 0x62a:(2,'a'),0x62b:(3,'a'),0x646:(1,'a'),0x642:(2,'a'),0x641:(1,'a'),0x634:(3,'a'),0x636:(1,'a'),0x638:(1,'a'),
+ 0x63a:(1,'a'),0x632:(1,'a'),0x630:(1,'a'),0x698:(3,'a'),0x62e:(1,'a'),0x629:(2,'a'),0x6a4:(3,'a')}
+def norm_dots(ink,im,rx,r,cellh,code):
+    """uniform crisp dots for dotted letters: pair/triple dots Dp x Dp with 1px gaps, single dot Dp+1. returns new image or None"""
+    if r>=1: return None
+    base=_shape.unshape_char(code)
+    if len(base)!=1 or base[0] not in DOTSPEC: return None
+    k,side=DOTSPEC[base[0]]
+    m=(ink>128).astype(np.uint8); n,lab,stats,cent=cv2.connectedComponentsWithStats(m,connectivity=8)
+    if n<=2: return None
+    big=1+int(np.argmax(stats[1:,4])); H,W=im.shape
+    dots=[kk for kk in range(1,n) if kk!=big and stats[kk][3]<cellh*0.3 and stats[kk][2]<cellh*0.5]
+    if not dots: return None
+    x0=min(stats[kk][0] for kk in dots); x1=max(stats[kk][0]+stats[kk][2] for kk in dots)
+    y0=min(stats[kk][1] for kk in dots); y1=max(stats[kk][1]+stats[kk][3] for kk in dots)
+    out=im.copy()
+    X0=max(0,int(np.floor(x0*rx))-1); X1=min(W,int(np.ceil(x1*rx))+1); Y0=max(0,int(np.floor(y0*r))-1); Y1=min(H,int(np.ceil(y1*r))+1)
+    out[Y0:Y1,X0:X1]=0
+    Dp=max(2,int(round(r*5.2))); D=Dp+1 if k==1 else Dp
+    cx=(x0+x1)/2.0*rx
+    if k==1: w=h=D; pts=[(0,0)]
+    elif k==2: w=2*D+1; h=D; pts=[(0,0),(D+1,0)]
+    else:
+        w=2*D+1; h=2*D+1
+        pts=[(0,0),(D+1,0),((D+1)//2,D+1)] if side=='b' else [((D+1)//2,0),(0,D+1),(D+1,D+1)]
+    bx=int(round(cx-w/2.0)); bx=min(max(bx,0),max(0,W-w))
+    if side=='a': by=int(round(y1*r))-h      # bottom edge nearest body
+    else: by=int(round(y0*r))                  # top edge nearest body
+    by=min(max(by,0),max(0,H-h))
+    # keep >=1px clear of the body
+    body=out
+    for _ in range(4):
+        y_a=max(0,by-1); y_b=min(H,by+h+1)
+        if side=='a': near=body[by+h:y_b,max(0,bx-1):bx+w+1] if by+h<H else None
+        else: near=body[y_a:by,max(0,bx-1):bx+w+1] if by>0 else None
+        if near is not None and near.size and near.max()>100: by+=(-1 if side=='a' else 1)
+        else: break
+        by=min(max(by,0),max(0,H-h))
+    for dx,dy in pts: out[by+dy:by+dy+D,bx+dx:bx+dx+D]=255
+    return out
 def _pad4(b): return b+b'\0'*((-len(b))%4)
 def patch_sheet(raw,new_vis,fmt,k):
     H,W=new_vis.shape; new=np.ascontiguousarray(new_vis[::-1])
@@ -65,10 +108,10 @@ def build(wd,sd,used,r,name,verbose=True):
     for k in range(10):
         if 0x6f0+k in used and 0x6f0+k not in wc: newmap[0x6f0+k]=wc[0x30+k]
     todo=sorted(c for c in used if c>=0x20 and c not in wc and c not in newmap and (c in sc or c in SYN) and not (0x200b<=c<=0x200f) and not (0x64b<=c<=0x65f) and c not in(0x670,))
-    swg={}; ng=[]   # sw glyph -> new index
+    swg={}; ng=[]; codeof={}   # sw glyph -> new index
     for c in todo:
         g=('syn',c) if c in SYN else sc[c]
-        if g not in swg: swg[g]=N+len(ng); ng.append(g)
+        if g not in swg: swg[g]=N+len(ng); ng.append(g); codeof[g]=c
         newmap[c]=swg[g]
     zi=N+len(ng); ng.append(None)           # zero-width glyph
     for c in used:
@@ -100,7 +143,7 @@ def build(wd,sd,used,r,name,verbose=True):
         if tr<=tl: tr=tl+1
         gwn=min(tr-tl,cw); maxcw=max(maxcw,gwn)
         newgl.append((tl,gwn,advn))
-        ink=full[:,c0:c1+1]; hh=int(round(st['cellh']*r)); im=cv2.resize(ink,(gwn,hh),interpolation=cv2.INTER_AREA); im=sharpen_dots(ink,im,gwn/ink.shape[1],hh/ink.shape[0],st['cellh'])
+        ink=full[:,c0:c1+1]; hh=int(round(st['cellh']*r)); im=cv2.resize(ink,(gwn,hh),interpolation=cv2.INTER_AREA); im0=norm_dots(ink,im,gwn/ink.shape[1],hh/ink.shape[0],st['cellh'],codeof.get(g,0)) if not isinstance(g,tuple) else None; im=im0 if im0 is not None else sharpen_dots(ink,im,gwn/ink.shape[1],hh/ink.shape[0],st['cellh'])
         if isinstance(g,tuple):
             cx,cy,dw,dh=SYN[g[1]][4]; im=im.copy(); d=max(1,int(round(0.06*hh))); che_synth.draw_dots(im,(cx-c0)*gwn/ink.shape[1],cy*hh/st['cellh'],d)
         y1=min(ch,oy+hh); ys0=max(0,oy)

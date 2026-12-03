@@ -4,8 +4,8 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 
 ## READ FIRST: current state (2026-12-03)
 **Latest builds (both in git, `releases/`):**
-- `BOTW_Persian_BCML_v2.2.0.zip` : for BCML users. TESTED by the user: installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
-- `BOTW_Persian_v2.1.2.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- `BOTW_Persian_BCML_v2.2.1.zip` : for BCML users (v2.2.0 was TESTED by the user; v2.2.1 only changes the font dots): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.3.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
 - Both have the SAME text: Poormaz translation (colloquial, used with his permission) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older Majid-based text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
@@ -147,3 +147,9 @@ User wants a version that works with BCML ON. Findings from BCML 3.9.27 source (
 
 ## UPDATE: releases in git
 User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors, game boots and works (BCML ON). Both builds are stored in releases/ (BCML v2.2.0 + manual v2.1.2); README.md has the download/install table. Keep both in git for every future version (manual zip BOTW_Persian_vX.Y.Z.zip + BOTW_Persian_BCML_vX.Y.Z.zip). The BCML build = manual build minus content/System/Resource RSTB, rules name "Zelda BOTW Persian BCML vX.Y.Z", zip with rules.txt at root. (No GitHub Release object created: not requested.)
+
+## UPDATE v2.1.3 / BCML v2.2.1 (dotted letters)
+- User complaint: dots of ی/پ/ب/ت/ث inconsistent (ی one stuck blob, پ dots detached, ت=ث).
+- Fix: tools/fontbuild.py norm_dots() redraws dots of all dotted letters as uniform crisp squares (pair = 2 dots, triple = triangle, single slightly bigger), DOTSPEC table. Hooked in build() before sharpen_dots.
+- work/build_font_only.py VERSION_MANUAL VERSION_BCML (env SWFONT=path to Switch Font_EU.sbfarc) rebuilds fonts only, taking the text from releases/BOTW_Persian_v2.1.2.zip (so keep a text source in releases/ or adjust the script). Text unchanged. NOT yet tested in game.
+- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.3.zip (edit the zip name and the BCML zip name in the script on the next version).
