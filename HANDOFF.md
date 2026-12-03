@@ -112,3 +112,10 @@ Full audit (work/audit_full.py): 1091 msbt, 29,730 units, labels/ATR/sections id
 
 ## UPDATE v2.1.2
 Screenshot: button prompt "سر خوردن در هوا" (LayoutMsg/DoCommand_00 #0, Glide) was clipped at the start letter. Fix: work/pad_docmd.py pads all 38 single-line labels of DoCommand_00 with 2 spaces at logical start and 1 at the end. Pipeline now: apply_new -> pad_docmd (reads mw_new2.pkl, runs fix_che, writes mw_edited.pkl) -> pack3. Not verified in-game: if still clipped, shorten the label (e.g. "پرواز") or widen padding.
+
+## UPDATE v2.2.0 (BCML edition) — UNTESTED
+User wants a version that works with BCML ON. Findings from BCML 3.9.27 source (sdist, read statically; running its rust ext was denied by the sandbox classifier, so NOT tested):
+- BCML diffs mod Bootup_EUen.pack vs stock via msyt (texts.rs) and rebuilds the pack itself; mod's own RSTB file is deleted at install and RSTB is recomputed (rstb crate: round32(decomp)+0xe4+per-ext const). Stock Font RSTB = decomp+8200, Msg = decomp+392 so BCML's formula is expected to be fine.
+- Install a plain graphic pack (rules.txt + content/, no logs/ dir) via BCML Install; BCML generates logs itself. If a mod has a logs/ dir BCML treats it as a BNP and skips generation.
+- Package: BOTW_Persian_BCML_v2.2.0.zip = rules.txt (name "Zelda BOTW Persian BCML v2.2.0") + content/Font/Font_EU.sbfarc + content/Pack/Bootup_EUen.pack, NO RSTB file. Same text as v2.1.2 (non-BCML pack stays at v2.1.2, BCML off).
+- Unknown risk: msyt parse/rebuild of our tags for all 27k units, and BCML settings lang must be EUen. If user reports BCML error, ask for BCML log.
