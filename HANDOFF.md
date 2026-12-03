@@ -119,3 +119,6 @@ User wants a version that works with BCML ON. Findings from BCML 3.9.27 source (
 - Install a plain graphic pack (rules.txt + content/, no logs/ dir) via BCML Install; BCML generates logs itself. If a mod has a logs/ dir BCML treats it as a BNP and skips generation.
 - Package: BOTW_Persian_BCML_v2.2.0.zip = rules.txt (name "Zelda BOTW Persian BCML v2.2.0") + content/Font/Font_EU.sbfarc + content/Pack/Bootup_EUen.pack, NO RSTB file. Same text as v2.1.2 (non-BCML pack stays at v2.1.2, BCML off).
 - Unknown risk: msyt parse/rebuild of our tags for all 27k units, and BCML settings lang must be EUen. If user reports BCML error, ask for BCML log.
+
+## UPDATE: releases in git
+User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors, game boots and works (BCML ON). Both builds are stored in releases/ (BCML v2.2.0 + manual v2.1.2); README.md has the download/install table. Keep both in git for every future version (manual zip BOTW_Persian_vX.Y.Z.zip + BOTW_Persian_BCML_vX.Y.Z.zip). The BCML build = manual build minus content/System/Resource RSTB, rules name "Zelda BOTW Persian BCML vX.Y.Z", zip with rules.txt at root. (No GitHub Release object created: not requested.)
