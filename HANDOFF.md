@@ -1,6 +1,31 @@
 # HANDOFF: Persian (Farsi) translation of Zelda BOTW -> Wii U v1.5.0 EU in Cemu 1.26.2f
 
-Paste/attach this whole file + the zip to the new AI and say: "Continue this project exactly as described; follow the rules below."
+Give this whole file to a new AI and say: "Continue this project exactly as described; follow the rules below." Sections are newest-first where it matters: **READ FIRST** is the truth; the older numbered sections and UPDATE logs below it are history (some details there are obsolete, e.g. "BCML must be OFF", "Final12", folder `Persian_Final`).
+
+## READ FIRST: current state (2026-12-03)
+**Latest builds (both in git, `releases/`):**
+- `BOTW_Persian_BCML_v2.2.0.zip` : for BCML users. TESTED by the user: installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.2.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- Both have the SAME text: Poormaz translation (colloquial, used with his permission) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older Majid-based text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
+
+**Install steps to give the user (Persian, short):**
+- BCML (recommended, BCML settings: EU English, Switch mode OFF, "Clean SARCs" OFF, "Disable RSTB estimation" OFF): delete any old `BOTW_Persian` folder from Cemu `graphicPacks`; BCML > Mods > Install > pick `BOTW_Persian_BCML_vX.Y.Z.zip` > Apply/Remerge; run the game (EU v1.5.0, language English).
+- Manual: extract `BOTW_Persian` into Cemu `graphicPacks`, enable it in Cemu Graphic packs, BCML OFF/removed.
+- After any build: Cemu must be restarted; if the game crashes at boot send the Cemu `log.txt`.
+
+**Rules (user orders):** reply in short simple Persian; he is not a programmer; he hates repeated tests, so audit before sending (run `work/audit_full.py`, render samples with `tools/render.py`); fix every screenshot problem and hunt simple problems yourself; no credits file in the pack (credits only in `rules.txt` description: Poormaz poormaz.com/t.me/poormaz, Majid Hoshyar radoo.ir/author/majidh1, ali123qp Telegram); after EVERY update commit + push to GitHub `alialialalialo/botw-persian-wiiu` and say what was pushed (add both zips to `releases/`; do not create GitHub Release objects unless asked); update this file + the Claude Project doc `claude/HANDOFF.md` (project_write) + memory.
+
+**Critical technical lessons:**
+- RSTB base MUST be the user's real v1.5.0 table (upload 459a7954: 67992 entries, Msg_EUen 6479040, Font_EU.bfarc 9191776). Upload 2d737999 is another version: using it crashed Cemu at boot (v1.1.3, v2.0.0).
+- چ (U+0686) must be converted with `work/fixche.fix_che` before building, or it renders detached.
+- Pipeline: `work/apply_new.run(src=<Majid base pkl>, res=newtext_res2.pkl, post=post_new.post)` -> `work/pad_docmd.py` (pads LayoutMsg/DoCommand_00 labels) -> fixche -> `python3 -I work/pack3.py` (writes out/R4/BOTW_Persian; zip it). BCML zip = same minus RSTB, rules name "Zelda BOTW Persian BCML vX.Y.Z", rules.txt at zip root.
+- BCML internals (read from BCML 3.9.27 source): texts are diffed against stock with msyt and rebuilt; mods with a `logs/` dir are treated as BNP (log generation skipped). Running BCML's compiled extension in this sandbox is denied, so test only by asking the user.
+
+**STATE OF SOURCES (important, be honest with the user):**
+- The canonical text file `work/mw_edited.pkl` in git is STALE (Final17, old Majid-based text). The real current text lives only inside the shipped `Bootup_EUen.pack` of the zips in `releases/` (shaped, visual order). The intermediate files `mw_edited_majid.pkl`, `newtext_res2.pkl`, `miss.pkl`, `mw_new2.pkl`, `pz.py` and the extracted Poormaz packs were lost when the work container was replaced. To rebuild from scratch the next AI needs the user to re-attach: Setup.zip/.z01/.z02 (Poormaz installer; extract statically, never run the exe), the vanilla files (Bootup_EUen.pack 658d3269, Font_EU.sbfarc 6fa730f3, RSTB 459a7954) and the Switch zip (for the Switch font used by pack3.py), then redo conversion with `work/newtext.py` + `work/convert2.py`.
+- To make a small text fix without the lost pickles: extract the msbt files from the released Bootup_EUen.pack (inner Msg_EUen.product.ssarc), patch the visual-order shaped text for the specific unit (or write an inverse converter), and rebuild only the pack; keep Font and RSTB identical.
+
+**Files in git:** `tools/` (botw_min.py SARC/MSBT/yaz0, bffnt.py, swfont.py, fontbuild.py, che_synth.py, textfix.py, shape.py, rstb.py, render.py, apply_edits.py, units.py), `work/` (pack3.py build, newtext.py/convert2.py/apply_new.py/post_new.py/pad_docmd.py/fixche.py Poormaz pipeline, audit_full.py full audit, older scripts), `review/` (old sub-agent briefs), `releases/` (final zips), `README.md` (download/install/credits table).
 
 ## 0. User & communication rules
 - User: Persian speaker (Telegram ali123qp, Asia/Tehran). Reply in **Persian**, short, simple, practical. He is not a programmer.
@@ -8,7 +33,7 @@ Paste/attach this whole file + the zip to the new AI and say: "Continue this pro
 - Whenever he sends screenshots of problems, fix every one of them.
 - Credits: NO separate credits file (user order: delete it, rules.txt is enough). Credit Poormaz (poormaz.com), Majid Hoshyar (radoo.ir/author/majidh1) and ali123qp (Telegram) only in the `rules.txt` description.
 
-## 1. Goal
+## 1. Goal (OBSOLETE, see READ FIRST)
 Port Majid Hoshyar's Persian translation (made for Switch v1.6) to the Wii U version 1.5.0 EU, run in Cemu 1.26.2f with game language EUen (English). Delivered as a Cemu **graphic pack** (folder `Persian_Final`: rules.txt, README_Credits.txt, content/Font, content/Pack, content/System/Resource). **BCML must be OFF** (when ON it merges/breaks the font+text pack and the Persian glyphs vanish). Optional: a BCML-compatible variant (one test zip exists, untested).
 
 Latest build: `out/BOTW_Persian_Final12.zip` (user had not yet reported on it: check the look of «چ» and overflow after wrapping).
@@ -21,7 +46,7 @@ Latest build: `out/BOTW_Persian_Final12.zip` (user had not yet reported on it: c
 - Fonts rebuilt: Normal (ratio 39/105), NormalS (30/105), Caption (22/49), Special (71/52). Special was forgotten at first: the golden banner/quest titles were empty.
 - Wrapping: `wrap_items` (tools/textfix.py) breaks lines at 1.08 × the English line max width, ONLY for units whose English text contains a newline. Single-line labels are never wrapped (a DLC button once wrapped into 3 lines). Space width is counted.
 
-## 3. Files in the zip
+## 3. Files in the zip (OLD layout, see READ FIRST)
 - `tools/` : botw_min.py (SARC/MSBT/yaz0), bffnt.py, swfont.py, fontbuild.py, che_synth.py, textfix.py, shaper/shape.py, rstb.py, apply_edits.py, etc. (`yaz0c` is a compiled C helper; source yaz0c.c)
 - `work/pack3.py` : THE current full build (run `python3 -I work/pack3.py` from the project root; then zip `out/R4` → `out/BOTW_Persian_FinalNN.zip`). Loads `work/mw_edited.pkl` (the current edited text for all MSBT files).
 - `work/mw_edited.pkl` : current text (already includes quest/NPC/subtitle rewrites AND fixche). **Do NOT re-run fixche on it.** Backups: mw_before_ev/dm/che.pkl.
@@ -42,12 +67,12 @@ Latest build: `out/BOTW_Persian_Final12.zip` (user had not yet reported on it: c
 - «چ» looked like «غ»: synthesized glyphs. Three dots merged: dots drawn explicitly.
 - Unknown: why «محققا» vanished in the "هسته باستانی غول‌پیکر" description (glyphs/data fine; maybe fixed by the new wrap).
 
-## 6. Open items
+## 6. Open items (OBSOLETE)
 1. Wait for the user's in-game feedback on Final12 (چ look, overflow).
 2. BCML-compatible build is untested.
 3. Fix whatever his new screenshots show.
 
-## 7. Install steps to give the user
+## 7. Install steps (OBSOLETE, see READ FIRST)
 1. Unzip Final build. 2. Put `Persian_Final` in Cemu's `graphicPacks` folder. 3. Enable it in Cemu → Graphic packs. 4. BCML OFF. 5. Run EU v1.5.0 with English language.
 
 ## UPDATE (after Final15)
