@@ -33,14 +33,10 @@ def mk(name,visual,desc):
 CREDITS='''Persian translation of The Legend of Zelda: Breath of the Wild
 ترجمهٔ فارسی بازی زلدا: نفس وحش
 
-Original Persian translation (Switch version) by Majid Hoshyar (مجید هوشیار).
-مترجم و سازندهٔ ترجمهٔ فارسی اصلی: آقای مجید هوشیار
-https://www.radoo.ir/author/majidh1/
 
-Wii U adaptation / تطبیق نسخهٔ Wii U: ali123qp (Telegram)
 
 This graphic pack only adapts that translation (text order, fonts, control codes)
 for the Wii U 1.5.0 (EU) version running in Cemu. All translation credit belongs to the original author.
 این گرافیک‌پک فقط ترجمهٔ ایشان را برای نسخهٔ Wii U (1.5.0 اروپا) در Cemu سازگار می‌کند؛ همهٔ اعتبار ترجمه متعلق به سازندهٔ اصلی است.
 '''
-mk('Persian_Final',True,'Persian translation by Majid Hoshyar (radoo.ir/author/majidh1), adapted for Wii U 1.5.0 EUen. Disable BCML.')
+mk('Persian_Final',True,'Persian translation, adapted for Wii U 1.5.0 EUen. Disable BCML.')

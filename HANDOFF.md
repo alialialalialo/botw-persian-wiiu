@@ -4,37 +4,37 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 
 ## READ FIRST: current state (2026-12-03)
 **Latest builds (both in git, `releases/`):**
-- `BOTW_Persian_BCML_v2.2.1.zip` : for BCML users (v2.2.0 was TESTED by the user; v2.2.1 only changes the font dots): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
-- `BOTW_Persian_v2.1.3.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
-- Both have the SAME text: Poormaz translation (colloquial, used with his permission) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older Majid-based text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
+- `BOTW_Persian_BCML_v2.2.2.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.4.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
 - BCML (recommended, BCML settings: EU English, Switch mode OFF, "Clean SARCs" OFF, "Disable RSTB estimation" OFF): delete any old `BOTW_Persian` folder from Cemu `graphicPacks`; BCML > Mods > Install > pick `BOTW_Persian_BCML_vX.Y.Z.zip` > Apply/Remerge; run the game (EU v1.5.0, language English).
 - Manual: extract `BOTW_Persian` into Cemu `graphicPacks`, enable it in Cemu Graphic packs, BCML OFF/removed.
 - After any build: Cemu must be restarted; if the game crashes at boot send the Cemu `log.txt`.
 
-**Rules (user orders):** reply in short simple Persian; he is not a programmer; he hates repeated tests, so audit before sending (run `work/audit_full.py`, render samples with `tools/render.py`); fix every screenshot problem and hunt simple problems yourself; no credits file in the pack (credits only in `rules.txt` description: Poormaz poormaz.com/t.me/poormaz, Majid Hoshyar radoo.ir/author/majidh1, ali123qp Telegram); after EVERY update commit + push to GitHub `alialialalialo/botw-persian-wiiu` and say what was pushed (add both zips to `releases/`; do not create GitHub Release objects unless asked); update this file + the Claude Project doc `claude/HANDOFF.md` (project_write) + memory.
+**Rules (user orders):** reply in short simple Persian; he is not a programmer; he hates repeated tests, so audit before sending (run `work/audit_full.py`, render samples with `tools/render.py`); fix every screenshot problem and hunt simple problems yourself; names ONLY in CREDITS.txt (repo root + inside both zips), nowhere else; after EVERY update commit + push to GitHub `alialialalialo/botw-persian-wiiu` and say what was pushed (add both zips to `releases/`; do not create GitHub Release objects unless asked); update this file + the Claude Project doc `claude/HANDOFF.md` (project_write) + memory.
 
 **Critical technical lessons:**
 - RSTB base MUST be the user's real v1.5.0 table (upload 459a7954: 67992 entries, Msg_EUen 6479040, Font_EU.bfarc 9191776). Upload 2d737999 is another version: using it crashed Cemu at boot (v1.1.3, v2.0.0).
 - چ (U+0686) must be converted with `work/fixche.fix_che` before building, or it renders detached.
-- Pipeline: `work/apply_new.run(src=<Majid base pkl>, res=newtext_res2.pkl, post=post_new.post)` -> `work/pad_docmd.py` (pads LayoutMsg/DoCommand_00 labels) -> fixche -> `python3 -I work/pack3.py` (writes out/R4/BOTW_Persian; zip it). BCML zip = same minus RSTB, rules name "Zelda BOTW Persian BCML vX.Y.Z", rules.txt at zip root.
+- Pipeline: `work/apply_new.run(src=<old base pkl>, res=newtext_res2.pkl, post=post_new.post)` -> `work/pad_docmd.py` (pads LayoutMsg/DoCommand_00 labels) -> fixche -> `python3 -I work/pack3.py` (writes out/R4/BOTW_Persian; zip it). BCML zip = same minus RSTB, rules name "Zelda BOTW Persian BCML vX.Y.Z", rules.txt at zip root.
 - BCML internals (read from BCML 3.9.27 source): texts are diffed against stock with msyt and rebuilt; mods with a `logs/` dir are treated as BNP (log generation skipped). Running BCML's compiled extension in this sandbox is denied, so test only by asking the user.
 
 **STATE OF SOURCES (important, be honest with the user):**
-- The canonical text file `work/mw_edited.pkl` in git is STALE (Final17, old Majid-based text). The real current text lives only inside the shipped `Bootup_EUen.pack` of the zips in `releases/` (shaped, visual order). The intermediate files `mw_edited_majid.pkl`, `newtext_res2.pkl`, `miss.pkl`, `mw_new2.pkl`, `pz.py` and the extracted Poormaz packs were lost when the work container was replaced. To rebuild from scratch the next AI needs the user to re-attach: Setup.zip/.z01/.z02 (Poormaz installer; extract statically, never run the exe), the vanilla files (Bootup_EUen.pack 658d3269, Font_EU.sbfarc 6fa730f3, RSTB 459a7954) and the Switch zip (for the Switch font used by pack3.py), then redo conversion with `work/newtext.py` + `work/convert2.py`.
+- The canonical text file `work/mw_edited.pkl` in git is STALE (Final17, old old-base text). The real current text lives only inside the shipped `Bootup_EUen.pack` of the zips in `releases/` (shaped, visual order). The intermediate files `mw_edited_oldbase.pkl`, `newtext_res2.pkl`, `miss.pkl`, `mw_new2.pkl`, `pz.py` and the extracted translation packs were lost when the work container was replaced. To rebuild from scratch the next AI needs the user to re-attach: Setup.zip/.z01/.z02 (translation installer; extract statically, never run the exe), the vanilla files (Bootup_EUen.pack 658d3269, Font_EU.sbfarc 6fa730f3, RSTB 459a7954) and the Switch zip (for the Switch font used by pack3.py), then redo conversion with `work/newtext.py` + `work/convert2.py`.
 - To make a small text fix without the lost pickles: extract the msbt files from the released Bootup_EUen.pack (inner Msg_EUen.product.ssarc), patch the visual-order shaped text for the specific unit (or write an inverse converter), and rebuild only the pack; keep Font and RSTB identical.
 
-**Files in git:** `tools/` (botw_min.py SARC/MSBT/yaz0, bffnt.py, swfont.py, fontbuild.py, che_synth.py, textfix.py, shape.py, rstb.py, render.py, apply_edits.py, units.py), `work/` (pack3.py build, newtext.py/convert2.py/apply_new.py/post_new.py/pad_docmd.py/fixche.py Poormaz pipeline, audit_full.py full audit, older scripts), `review/` (old sub-agent briefs), `releases/` (final zips), `README.md` (download/install/credits table).
+**Files in git:** `tools/` (botw_min.py SARC/MSBT/yaz0, bffnt.py, swfont.py, fontbuild.py, che_synth.py, textfix.py, shape.py, rstb.py, render.py, apply_edits.py, units.py), `work/` (pack3.py build, newtext.py/convert2.py/apply_new.py/post_new.py/pad_docmd.py/fixche.py new-translation pipeline, audit_full.py full audit, older scripts), `review/` (old sub-agent briefs), `releases/` (final zips), `README.md` (download/install/credits table).
 
 ## 0. User & communication rules
-- User: Persian speaker (Telegram ali123qp, Asia/Tehran). Reply in **Persian**, short, simple, practical. He is not a programmer.
+- User: Persian speaker (Asia/Tehran). Reply in **Persian**, short, simple, practical. He is not a programmer.
 - He DISLIKES repeated tests: verify thoroughly yourself before sending a build; send one zip, not many.
 - Whenever he sends screenshots of problems, fix every one of them.
-- Credits: NO separate credits file (user order: delete it, rules.txt is enough). Credit Poormaz (poormaz.com), Majid Hoshyar (radoo.ir/author/majidh1) and ali123qp (Telegram) only in the `rules.txt` description.
+- Credits: names appear ONLY in `CREDITS.txt` (user order 2026-12-06: remove all names from everywhere else: rules.txt, README, HANDOFF, scripts, memory; no permission notes). `CREDITS.txt` is in the repo root and inside both zips. Never write the credited names anywhere else.
 
 ## 1. Goal (OBSOLETE, see READ FIRST)
-Port Majid Hoshyar's Persian translation (made for Switch v1.6) to the Wii U version 1.5.0 EU, run in Cemu 1.26.2f with game language EUen (English). Delivered as a Cemu **graphic pack** (folder `Persian_Final`: rules.txt, README_Credits.txt, content/Font, content/Pack, content/System/Resource). **BCML must be OFF** (when ON it merges/breaks the font+text pack and the Persian glyphs vanish). Optional: a BCML-compatible variant (one test zip exists, untested).
+Port the Persian translation (made for Switch v1.6) to the Wii U version 1.5.0 EU, run in Cemu 1.26.2f with game language EUen (English). Delivered as a Cemu **graphic pack** (folder `Persian_Final`: rules.txt, README_Credits.txt, content/Font, content/Pack, content/System/Resource). **BCML must be OFF** (when ON it merges/breaks the font+text pack and the Persian glyphs vanish). Optional: a BCML-compatible variant (one test zip exists, untested).
 
 Latest build: `out/BOTW_Persian_Final12.zip` (user had not yet reported on it: check the look of «چ» and overflow after wrapping).
 
@@ -95,7 +95,7 @@ Versioning is now semantic: zip `BOTW_Persian_v1.0.0.zip`, pack name "Zelda BOTW
 Game Over text = «شكست خورديد». Zip: BOTW_Persian_v1.0.1.zip.
 
 ## UPDATE v1.0.2
-Credits file rewritten (adds Telegram ali123qp, install steps). rules.txt description updated.
+Credits file rewritten (adds install steps). rules.txt description updated.
 
 ## UPDATE v1.1.0
 432 Arabic NPC units translated to plain Persian (review/ar_*). Open: bookish NPC dialogue rewrite.
@@ -110,27 +110,27 @@ Removed literal {variable} (Npc_HighMountain010), unified Molduga variant مول
 RSTB fixed: now built from the real v1.5.0 table (uploads 2d737999) changing only Font_EU.bfarc and Msg_EUen entries. Before it came from another version (3,886 entries smaller than v1.5.0, 4 missing). Audited: SARC structure, MSBT labels/unit counts, BFFNT headers/CMAP all OK.
 
 ## UPDATE v2.0.0
-Text replaced with the Poormaz translation (author gave permission; colloquial, complete). Source: PC installer "Savage Wind" (LE, pre-shaped visual order), extracted statically.
+Text replaced with the new translation (colloquial, complete). Source: PC installer "Savage Wind" (LE, pre-shaped visual order), extracted statically.
 Conversion: work/newtext.py (model E: strip U+2000-200A padding, per-line reverse, re-reverse LTR runs, mirror brackets, rebuild ZWNJ, LE tag params -> ⟦k⟧ markers), work/apply_new.py applies by English unit tags, work/post_new.py normalizes terms (Molduga/Riju/Beedle/Vasaaq etc).
-Result: 24,595 units replaced; 2,653 units (tag-type mismatch) + 365 empty + 14 files with unit-count mismatch keep the old Majid-based text (may still be bookish). Backup of old text: work/mw_edited_majid.pkl (not committed, large).
-Credits: Poormaz (poormaz.com, t.me/poormaz), Majid Hoshyar, ali123qp. rules.txt name "Zelda BOTW Persian v2.0.0", version = 7 (Cemu format).
+Result: 24,595 units replaced; 2,653 units (tag-type mismatch) + 365 empty + 14 files with unit-count mismatch keep the old old-base text (may still be bookish). Backup of old text: work/mw_edited_oldbase.pkl (not committed, large).
+Credits: see CREDITS.txt. rules.txt name "Zelda BOTW Persian v2.0.0", version = 7 (Cemu format).
 NOT tested in game yet. Awaiting screenshots.
 
 ## UPDATE v2.0.1
 CRASH FIX. v1.1.3 and v2.0.0 crashed Cemu at boot (loading Pack/Bootup_EUen.pack). Cause: v1.1.3 wrongly switched the RSTB base to upload 2d737999 (a different game version: Msg_EUen 6026624, Font 3662176, 58726 entries). The user's real v1.5.0 table is upload 459a7954 (67992 entries; Msg_EUen 6479040 == real decompressed Msg size 6478648; Font 9191776). pack3.py now uses 459a7954 again, Font=newv, Msg=base+0x20000. DO NOT use 2d737999. (v1.1.3 note above is wrong.)
 
 ## UPDATE v2.0.2
-Removed README_Credits.txt from the pack (user: rules.txt alone is enough; credits are in its description). work/credits.txt deleted. Pack = rules.txt + content/. Same text/RSTB as v2.0.1.
+Removed README_Credits.txt from the pack (superseded by v2.1.4: credits now only in CREDITS.txt). work/credits.txt deleted. Pack = rules.txt + content/. Same text/RSTB as v2.0.1.
 
 ## UPDATE v2.0.3
-v2.0.1 booted in Cemu (user screenshot). Bug: letter چ (U+0686) appeared detached/isolated. Cause: Poormaz-based text kept raw U+0686 (+ZWJ), the old pipeline converted it to the font's synthesized forms FB7A-FB7D via work/fixche.py (fix_che). FIX: after apply_new, ALWAYS run fixche.fix_che(mw) on mw_edited before pack3 (script in HANDOFF: python -c using work/fixche). All 9,997 che now FB7A-D; render check OK (tools/render.py). Pipeline order: apply_new -> fix_che -> pack3.
+v2.0.1 booted in Cemu (user screenshot). Bug: letter چ (U+0686) appeared detached/isolated. Cause: new-translation-based text kept raw U+0686 (+ZWJ), the old pipeline converted it to the font's synthesized forms FB7A-FB7D via work/fixche.py (fix_che). FIX: after apply_new, ALWAYS run fixche.fix_che(mw) on mw_edited before pack3 (script in HANDOFF: python -c using work/fixche). All 9,997 che now FB7A-D; render check OK (tools/render.py). Pipeline order: apply_new -> fix_che -> pack3.
 
 ## UPDATE v2.0.4
 Self-audit (render + scans). Found 3 untranslated English NPC units (Npc_oasis013 #13/#16 merchant bomb/ice arrows, Npc_Road_009 #21 Lover's Pond): translated to colloquial Persian. Collapsed double spaces in 13 Persian units. StaffRoll English credits intentionally left (original). Remaining known: ~2,653 fallback units keep older text.
 
 ## UPDATE v2.1.0
-Converted the previously-skipped tag-mismatch units (2,651) with work/convert2.py: lenient tag matching (cosmetic (0,2)/(0,3) tags matched by type, or dropped if counts differ; functional tags must match the English set exactly, else fallback). Now 27,246 of 27,613 units use Poormaz text; only 365 empty units + 14 count-mismatch files keep old text. All 29,730 units verified to have the same functional tags as English. Terms unified in post_new: جانور مقدس -> هیولای مقدس, محفظه‌ی قلب -> ظرف قلب, حلقه‌ی استقامت -> جام استقامت.
-Pipeline: apply_new.run(src=mw_edited_majid.pkl, res=newtext_res2.pkl, post=post_new.post) -> fixche.fix_che -> pack3.py.
+Converted the previously-skipped tag-mismatch units (2,651) with work/convert2.py: lenient tag matching (cosmetic (0,2)/(0,3) tags matched by type, or dropped if counts differ; functional tags must match the English set exactly, else fallback). Now 27,246 of 27,613 units use new-translation text; only 365 empty units + 14 count-mismatch files keep old text. All 29,730 units verified to have the same functional tags as English. Terms unified in post_new: جانور مقدس -> هیولای مقدس, محفظه‌ی قلب -> ظرف قلب, حلقه‌ی استقامت -> جام استقامت.
+Pipeline: apply_new.run(src=mw_edited_oldbase.pkl, res=newtext_res2.pkl, post=post_new.post) -> fixche.fix_che -> pack3.py.
 
 ## UPDATE v2.1.1
 Full audit (work/audit_full.py): 1091 msbt, 29,730 units, labels/ATR/sections identical to original, all codes mapped in all 4 fonts, RSTB only Font+Msg changed (Msg 6610112 >= 5.82M actual), no leaks (<br>, ⟦⟧), no untranslated English (except StaffRoll names), the 365 empty units are empty in the English original too. Fixes: Latin ? and , -> ؟ and ، in Persian units; Medoh مدو -> مدوه (user decision). Faron/فارون and Rivan/ریوان are different characters, left alone.
@@ -152,4 +152,7 @@ User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors,
 - User complaint: dots of ی/پ/ب/ت/ث inconsistent (ی one stuck blob, پ dots detached, ت=ث).
 - Fix: tools/fontbuild.py norm_dots() redraws dots of all dotted letters as uniform crisp squares (pair = 2 dots, triple = triangle, single slightly bigger), DOTSPEC table. Hooked in build() before sharpen_dots.
 - work/build_font_only.py VERSION_MANUAL VERSION_BCML (env SWFONT=path to Switch Font_EU.sbfarc) rebuilds fonts only, taking the text from releases/BOTW_Persian_v2.1.2.zip (so keep a text source in releases/ or adjust the script). Text unchanged. NOT yet tested in game.
-- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.3.zip (edit the zip name and the BCML zip name in the script on the next version).
+- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.4.zip (edit the zip name and the BCML zip name in the script on the next version).
+
+## UPDATE v2.1.4 / BCML v2.2.2 (credits)
+User order: names removed from everywhere, only CREDITS.txt keeps them. rules.txt description is neutral. CREDITS.txt added to repo root and both zips (root of BCML zip, inside BOTW_Persian/ of manual zip). Font/text/RSTB identical to v2.1.3.
