@@ -4,8 +4,8 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 
 ## READ FIRST: current state (2026-12-06)
 **Latest builds (both in git, `releases/`):**
-- `BOTW_Persian_BCML_v2.2.3.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
-- `BOTW_Persian_v2.1.5.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- `BOTW_Persian_BCML_v2.2.4.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.6.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
 - Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 547 units are empty (they are empty in the English original too; earlier notes said 365, that was a miscount); 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
@@ -152,7 +152,7 @@ User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors,
 - User complaint: dots of ی/پ/ب/ت/ث inconsistent (ی one stuck blob, پ dots detached, ت=ث).
 - Fix: tools/fontbuild.py norm_dots() redraws dots of all dotted letters as uniform crisp squares (pair = 2 dots, triple = triangle, single slightly bigger), DOTSPEC table. Hooked in build() before sharpen_dots.
 - work/build_font_only.py VERSION_MANUAL VERSION_BCML (env SWFONT=path to Switch Font_EU.sbfarc) rebuilds fonts only, taking the text from releases/BOTW_Persian_v2.1.2.zip (so keep a text source in releases/ or adjust the script). Text unchanged. NOT yet tested in game.
-- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.5.zip (edit the zip name and the BCML zip name in the script on the next version).
+- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.6.zip (edit the zip name and the BCML zip name in the script on the next version).
 
 ## UPDATE v2.1.4 / BCML v2.2.2 (credits)
 User order: names removed from everywhere, only CREDITS.txt keeps them. rules.txt description is neutral. CREDITS.txt added to repo root and both zips (root of BCML zip, inside BOTW_Persian/ of manual zip). Font/text/RSTB identical to v2.1.3.
@@ -163,3 +163,9 @@ User order: names removed from everywhere, only CREDITS.txt keeps them. rules.tx
 - Cleanup: old out/ zip with credits, .bak and .pyc removed from git. Git HISTORY still contains the credited names in old commits (rewriting history = force push, not done; ask the user).
 - Do NOT install both builds together (same path/name): one of manual or BCML only.
 - Still untested in game: Glide button padding, dots (v2.1.3+).
+
+## UPDATE v2.1.6 / BCML v2.2.4 (digits, parentheses, Cyrillic)
+- Found by a second outside review, verified by me: (1) multi-digit Persian numbers (U+06F0-06F9, also with ٬ separators and a leading/trailing ×) were stored REVERSED in 421 runs (e.g. «۰۰۲» for 200; 395 confirmed against the English number, 7 more like ۱۰ thousand) because the visual-order step reversed LTR number runs. Fixed by reversing every such run back. Latin digits were fine. (2) 9 single-line units had flipped parentheses (first paren in visual order was ")" while both parens on the same line): OptionWindow_00 #10,12,41-44, Item #338,339,341. Parens split across two lines (e.g. Npc_HighMountain025 #12) are CORRECT, do not touch. Rule: in visual (LTR) storage the leftmost paren glyph must be "(". (3) MiniGame_00 #5 had a Cyrillic "м" (it is Cyrillic in the original too) -> Persian م (FEE1).
+- Tools: work/fix_digits_parens.py (one-time, NOT idempotent, already applied: do not run it again on v2.1.6+), work/audit_release.py RELEASE_ZIP (new audit that works from the zip + vanilla pack: unit counts, non-text sections identical to vanilla, unmapped glyphs, reversed digits vs English numbers, flipped parens, Cyrillic, leaks). v2.1.6 audit: 29,730 units, 0 problems. audit_full.py cannot run any more (needs lost files): use audit_release.py.
+- Pipeline rule for any future text: after the visual-order step, digit runs (and × next to them) must stay left-to-right.
+- Not tested in game yet (same as before: Glide, dots, now digits too).
