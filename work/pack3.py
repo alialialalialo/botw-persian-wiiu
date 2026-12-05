@@ -54,5 +54,5 @@ for p in ['content/Font','content/Pack','content/System/Resource']: os.makedirs(
 open(root+'/content/Font/Font_EU.sbfarc','wb').write(fsb)
 open(root+'/content/System/Resource/ResourceSizeTable.product.srsizetable','wb').write(rs)
 open(root+'/content/Pack/Bootup_EUen.pack','wb').write(outer)
-open(root+'/rules.txt','w').write("[Definition]\ntitleIds = 00050000101c9500\nname = Zelda BOTW Persian v2.1.2\npath = \"The Legend of Zelda: Breath of the Wild/Mods/BOTW Persian\"\ndescription = Persian translation for Zelda BOTW (Wii U, EU 1.5.0). See CREDITS.txt.\nversion = 7\n")
+open(root+'/rules.txt','w').write("[Definition]\ntitleIds = 00050000101c9500\nname = Zelda BOTW Persian v2.1.4\npath = \"The Legend of Zelda: Breath of the Wild/Mods/BOTW Persian\"\ndescription = Persian translation for Zelda BOTW (Wii U, EU 1.5.0). See CREDITS.txt.\nversion = 7\n")
 print('built',len(fsb),len(outer))
