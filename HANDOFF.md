@@ -4,8 +4,8 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 
 ## READ FIRST: current state (2026-12-03)
 **Latest builds (both in git, `releases/`):**
-- `BOTW_Persian_BCML_v2.2.2.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
-- `BOTW_Persian_v2.1.4.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- `BOTW_Persian_BCML_v2.2.3.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.5.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
 - Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
@@ -152,7 +152,14 @@ User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors,
 - User complaint: dots of ی/پ/ب/ت/ث inconsistent (ی one stuck blob, پ dots detached, ت=ث).
 - Fix: tools/fontbuild.py norm_dots() redraws dots of all dotted letters as uniform crisp squares (pair = 2 dots, triple = triangle, single slightly bigger), DOTSPEC table. Hooked in build() before sharpen_dots.
 - work/build_font_only.py VERSION_MANUAL VERSION_BCML (env SWFONT=path to Switch Font_EU.sbfarc) rebuilds fonts only, taking the text from releases/BOTW_Persian_v2.1.2.zip (so keep a text source in releases/ or adjust the script). Text unchanged. NOT yet tested in game.
-- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.4.zip (edit the zip name and the BCML zip name in the script on the next version).
+- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.5.zip (edit the zip name and the BCML zip name in the script on the next version).
 
 ## UPDATE v2.1.4 / BCML v2.2.2 (credits)
 User order: names removed from everywhere, only CREDITS.txt keeps them. rules.txt description is neutral. CREDITS.txt added to repo root and both zips (root of BCML zip, inside BOTW_Persian/ of manual zip). Font/text/RSTB identical to v2.1.3.
+
+## UPDATE v2.1.5 / BCML v2.2.3 (full problem review)
+- Reviewed an outside AI's problem list; verified each item. Real: "Central Hyrule" (LocationMarker #169) was untranslated -> now «هایرول مرکزی»; 94 Japanese dev-leftover units (Yorozuya_Kaiwa, PlayerItem, QL_Gaman, MapConstActive, Demo133_0, QL_GanonQuest) are Japanese in the ORIGINAL English files too (unused) but had been reversed by the pipeline -> restored to original bytes. Not problems: "Xenoblade Chronicles 2" (game title, kept Latin), StaffRoll English names, dev placeholder text (SHEIKAHSLATE.., alphabet strings), 547 empty units (empty in the English original too; the earlier "365" was a miscount), garbled "Ø" characters (the other AI's encoding bug).
+- Tool: work/patch_release.py OLD_M OLD_B NEW_M NEW_B patches units of the latest released zips (works without the lost pickles): edit its section 1 to add new unit fixes (visual(logical) shapes+reverses a logical Persian string; checks every code exists in the font). Font and RSTB untouched.
+- Cleanup: old out/ zip with credits, .bak and .pyc removed from git. Git HISTORY still contains the credited names in old commits (rewriting history = force push, not done; ask the user).
+- Do NOT install both builds together (same path/name): one of manual or BCML only.
+- Still untested in game: Glide button padding, dots (v2.1.3+).
