@@ -2,11 +2,11 @@
 
 Give this whole file to a new AI and say: "Continue this project exactly as described; follow the rules below." Sections are newest-first where it matters: **READ FIRST** is the truth; the older numbered sections and UPDATE logs below it are history (some details there are obsolete, e.g. "BCML must be OFF", "Final12", folder `Persian_Final`).
 
-## READ FIRST: current state (2026-12-03)
+## READ FIRST: current state (2026-12-06)
 **Latest builds (both in git, `releases/`):**
 - `BOTW_Persian_BCML_v2.2.3.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
 - `BOTW_Persian_v2.1.5.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
-- Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 365 units are empty in the English original too; 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
+- Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 547 units are empty (they are empty in the English original too; earlier notes said 365, that was a miscount); 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
 - BCML (recommended, BCML settings: EU English, Switch mode OFF, "Clean SARCs" OFF, "Disable RSTB estimation" OFF): delete any old `BOTW_Persian` folder from Cemu `graphicPacks`; BCML > Mods > Install > pick `BOTW_Persian_BCML_vX.Y.Z.zip` > Apply/Remerge; run the game (EU v1.5.0, language English).
@@ -112,7 +112,7 @@ RSTB fixed: now built from the real v1.5.0 table (uploads 2d737999) changing onl
 ## UPDATE v2.0.0
 Text replaced with the new translation (colloquial, complete). Source: PC installer "Savage Wind" (LE, pre-shaped visual order), extracted statically.
 Conversion: work/newtext.py (model E: strip U+2000-200A padding, per-line reverse, re-reverse LTR runs, mirror brackets, rebuild ZWNJ, LE tag params -> ⟦k⟧ markers), work/apply_new.py applies by English unit tags, work/post_new.py normalizes terms (Molduga/Riju/Beedle/Vasaaq etc).
-Result: 24,595 units replaced; 2,653 units (tag-type mismatch) + 365 empty + 14 files with unit-count mismatch keep the old old-base text (may still be bookish). Backup of old text: work/mw_edited_oldbase.pkl (not committed, large).
+Result: 24,595 units replaced; 2,653 units (tag-type mismatch) + 547 empty (originally written as 365, miscount) + 14 files with unit-count mismatch keep the old old-base text (may still be bookish). Backup of old text: work/mw_edited_oldbase.pkl (not committed, large).
 Credits: see CREDITS.txt. rules.txt name "Zelda BOTW Persian v2.0.0", version = 7 (Cemu format).
 NOT tested in game yet. Awaiting screenshots.
 
@@ -129,11 +129,11 @@ v2.0.1 booted in Cemu (user screenshot). Bug: letter چ (U+0686) appeared detach
 Self-audit (render + scans). Found 3 untranslated English NPC units (Npc_oasis013 #13/#16 merchant bomb/ice arrows, Npc_Road_009 #21 Lover's Pond): translated to colloquial Persian. Collapsed double spaces in 13 Persian units. StaffRoll English credits intentionally left (original). Remaining known: ~2,653 fallback units keep older text.
 
 ## UPDATE v2.1.0
-Converted the previously-skipped tag-mismatch units (2,651) with work/convert2.py: lenient tag matching (cosmetic (0,2)/(0,3) tags matched by type, or dropped if counts differ; functional tags must match the English set exactly, else fallback). Now 27,246 of 27,613 units use new-translation text; only 365 empty units + 14 count-mismatch files keep old text. All 29,730 units verified to have the same functional tags as English. Terms unified in post_new: جانور مقدس -> هیولای مقدس, محفظه‌ی قلب -> ظرف قلب, حلقه‌ی استقامت -> جام استقامت.
+Converted the previously-skipped tag-mismatch units (2,651) with work/convert2.py: lenient tag matching (cosmetic (0,2)/(0,3) tags matched by type, or dropped if counts differ; functional tags must match the English set exactly, else fallback). Now 27,246 of 27,613 units use new-translation text; only 547 empty units (written as 365 at the time, miscount) + 14 count-mismatch files keep old text. All 29,730 units verified to have the same functional tags as English. Terms unified in post_new: جانور مقدس -> هیولای مقدس, محفظه‌ی قلب -> ظرف قلب, حلقه‌ی استقامت -> جام استقامت.
 Pipeline: apply_new.run(src=mw_edited_oldbase.pkl, res=newtext_res2.pkl, post=post_new.post) -> fixche.fix_che -> pack3.py.
 
 ## UPDATE v2.1.1
-Full audit (work/audit_full.py): 1091 msbt, 29,730 units, labels/ATR/sections identical to original, all codes mapped in all 4 fonts, RSTB only Font+Msg changed (Msg 6610112 >= 5.82M actual), no leaks (<br>, ⟦⟧), no untranslated English (except StaffRoll names), the 365 empty units are empty in the English original too. Fixes: Latin ? and , -> ؟ and ، in Persian units; Medoh مدو -> مدوه (user decision). Faron/فارون and Rivan/ریوان are different characters, left alone.
+Full audit (work/audit_full.py): 1091 msbt, 29,730 units, labels/ATR/sections identical to original, all codes mapped in all 4 fonts, RSTB only Font+Msg changed (Msg 6610112 >= 5.82M actual), no leaks (<br>, ⟦⟧), no untranslated English (except StaffRoll names), the 547 empty units (written as 365 then, miscount) are empty in the English original too. Fixes: Latin ? and , -> ؟ and ، in Persian units; Medoh مدو -> مدوه (user decision). Faron/فارون and Rivan/ریوان are different characters, left alone.
 
 ## UPDATE v2.1.2
 Screenshot: button prompt "سر خوردن در هوا" (LayoutMsg/DoCommand_00 #0, Glide) was clipped at the start letter. Fix: work/pad_docmd.py pads all 38 single-line labels of DoCommand_00 with 2 spaces at logical start and 1 at the end. Pipeline now: apply_new -> pad_docmd (reads mw_new2.pkl, runs fix_che, writes mw_edited.pkl) -> pack3. Not verified in-game: if still clipped, shorten the label (e.g. "پرواز") or widen padding.
