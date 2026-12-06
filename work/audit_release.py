@@ -32,3 +32,29 @@ for n,d in mw.items():
         if '<br>' in t or '⟦' in t: bad['leak']+=1
 print('units',units,'problems',dict(bad))
 for k,v in ex.items(): print(k,v[:6])
+
+# ---- overflow audit: per-unit max line width (font glyph advances) and line count vs the English original ----
+if '--overflow' in sys.argv:
+    Fn=bffnt.parse(Fl['Normal_00.bffnt']); G=bffnt.glyphs(Fn); C=bffnt.codes(Fn)
+    def wf(c):
+        if c==0: return 0
+        g=C.get(c); return G[g][2] if g is not None and g in G else 20
+    def stats(u):
+        L=[0]; 
+        for it in textfix.items_of(u):
+            if it[0]=='c':
+                if it[1]==10: L.append(0)
+                elif it[1]: L[-1]+=wf(it[1])
+        return max(L),len(L)
+    wide=[]; tall=[]; n=0
+    for name,d in mw.items():
+        a=raw(d); b=raw(ow[name])
+        for i,(x,y) in enumerate(zip(a,b)):
+            wx,lx=stats(x); wy,ly=stats(y)
+            if wy>0 and wx>wy*1.08+1 and ly>1: wide.append((wx/wy,name,i,wx,wy))
+            if ly>=1 and lx>ly and wy>0: tall.append((lx-ly,name,i,lx,ly))
+            n+=1
+    wide.sort(reverse=True); tall.sort(reverse=True)
+    print('overflow audit over',n,'units: wider than 1.08x English (multi-line units):',len(wide),'| more lines than English:',len(tall))
+    for w in wide[:15]: print(' wide',round(w[0],2),w[1],w[2])
+    for t in tall[:15]: print(' tall +%d'%t[0],t[1],t[2],'(%d vs %d lines)'%(t[3],t[4]))
