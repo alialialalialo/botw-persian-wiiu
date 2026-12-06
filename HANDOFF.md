@@ -32,6 +32,7 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 - He DISLIKES repeated tests: verify thoroughly yourself before sending a build; send one zip, not many.
 - Whenever he sends screenshots of problems, fix every one of them.
 - Credits: names appear ONLY in `CREDITS.txt` (user order 2026-12-06: remove all names from everywhere else: rules.txt, README, HANDOFF, scripts, memory; no permission notes). `CREDITS.txt` is in the repo root and inside both zips. Never write the credited names anywhere else.
+- Outside AI/agent reviews that the user relays are only CANDIDATE lists (some findings were wrong, e.g. text looked garbled only when viewed flattened across page tags). Verify each on the real file per page before changing anything. Technical, reversible fixes: do them yourself and report. Translation-content changes or irreversible actions (force-push to purge old names from git history): ask first.
 
 ## 1. Goal (OBSOLETE, see READ FIRST)
 Port the Persian translation (made for Switch v1.6) to the Wii U version 1.5.0 EU, run in Cemu 1.26.2f with game language EUen (English). Delivered as a Cemu **graphic pack** (folder `Persian_Final`: rules.txt, README_Credits.txt, content/Font, content/Pack, content/System/Resource). **BCML must be OFF** (when ON it merges/breaks the font+text pack and the Persian glyphs vanish). Optional: a BCML-compatible variant (one test zip exists, untested).
