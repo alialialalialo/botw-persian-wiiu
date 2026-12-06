@@ -4,8 +4,8 @@ Give this whole file to a new AI and say: "Continue this project exactly as desc
 
 ## READ FIRST: current state (2026-12-06)
 **Latest builds (both in git, `releases/`):**
-- `BOTW_Persian_BCML_v2.2.4.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
-- `BOTW_Persian_v2.1.6.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
+- `BOTW_Persian_BCML_v2.2.5.zip` : for BCML users (v2.2.0 was TESTED; later versions only change font dots and credits): installs with no errors, game boots, Persian shows (BCML ON). Contains `rules.txt` (root) + `content/Font/Font_EU.sbfarc` + `content/Pack/Bootup_EUen.pack`, NO RSTB file (BCML rebuilds RSTB itself and deletes the mod's own).
+- `BOTW_Persian_v2.1.7.zip` : manual Cemu graphic pack (BCML OFF). Folder `BOTW_Persian` with `rules.txt` + `content/Font`, `content/Pack`, `content/System/Resource/ResourceSizeTable.product.srsizetable`. Boots in Cemu (v2.0.1+ fixed the crash). Last user screenshot issue (clipped "Glide" button) fixed in v2.1.2, not yet re-verified in game.
 - Both have the SAME text: new translation (colloquial) for 27,246 of 27,613 units; 547 units are empty (they are empty in the English original too; earlier notes said 365, that was a miscount); 14 files with unit-count mismatches keep older old-base text. Every build must have the same version number scheme: manual `BOTW_Persian_vX.Y.Z.zip` + BCML `BOTW_Persian_BCML_vX.Y.Z.zip`; patch = small fixes, minor = new batches, major = big changes. rules.txt `version = 7` is Cemu's format, never change it.
 
 **Install steps to give the user (Persian, short):**
@@ -152,7 +152,7 @@ User tested BOTW_Persian_BCML_v2.2.0.zip: installed through BCML with no errors,
 - User complaint: dots of ی/پ/ب/ت/ث inconsistent (ی one stuck blob, پ dots detached, ت=ث).
 - Fix: tools/fontbuild.py norm_dots() redraws dots of all dotted letters as uniform crisp squares (pair = 2 dots, triple = triangle, single slightly bigger), DOTSPEC table. Hooked in build() before sharpen_dots.
 - work/build_font_only.py VERSION_MANUAL VERSION_BCML (env SWFONT=path to Switch Font_EU.sbfarc) rebuilds fonts only, taking the text from releases/BOTW_Persian_v2.1.2.zip (so keep a text source in releases/ or adjust the script). Text unchanged. NOT yet tested in game.
-- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.6.zip (edit the zip name and the BCML zip name in the script on the next version).
+- NOTE: the script now reads text from releases/BOTW_Persian_v2.1.7.zip (edit the zip name and the BCML zip name in the script on the next version).
 
 ## UPDATE v2.1.4 / BCML v2.2.2 (credits)
 User order: names removed from everywhere, only CREDITS.txt keeps them. rules.txt description is neutral. CREDITS.txt added to repo root and both zips (root of BCML zip, inside BOTW_Persian/ of manual zip). Font/text/RSTB identical to v2.1.3.
@@ -169,3 +169,11 @@ User order: names removed from everywhere, only CREDITS.txt keeps them. rules.tx
 - Tools: work/fix_digits_parens.py (one-time, NOT idempotent, already applied: do not run it again on v2.1.6+), work/audit_release.py RELEASE_ZIP (new audit that works from the zip + vanilla pack: unit counts, non-text sections identical to vanilla, unmapped glyphs, reversed digits vs English numbers, flipped parens, Cyrillic, leaks). v2.1.6 audit: 29,730 units, 0 problems. audit_full.py cannot run any more (needs lost files): use audit_release.py.
 - Pipeline rule for any future text: after the visual-order step, digit runs (and × next to them) must stay left-to-right.
 - Not tested in game yet (same as before: Glide, dots, now digits too).
+
+## UPDATE v2.1.7 / BCML v2.2.5 (garbled units rewritten)
+- Third outside review (v2.1.6 otherwise OK: RSTB, fonts, numbers, parens, Cyrillic). Confirmed real: Npc_Kakariko002 #8 (sentence pieces landed in the wrong timing segments: «...انتخابش کنه، از» then the next page had «با راهنمایی این کلمات»), Npc_HatenoVillage031 #66 (3 quotes, verb missing), and the same bug class in StolenBook #16, Demo105_0 #1/#4/#8, Demo132_0 #0. Rewrote these 7 units from logical Persian templates.
+- Demo104_0 #23 «۰۱ ... →» is correct as is (English original is "01 falls down→...", dev note). Not a bug.
+- IMPORTANT understanding: timing/page tags (5,0)(5,2) = new page, so text on the same DATA line across such a tag is on different pages; (0,4) = pause inside the same line: segments are emitted left-to-right in spoken order, so a sentence cut at a mid-line (0,4) tag reads in swapped order in RTL. Rule for new/rewritten text: put "\n" before every timing group that has no (5,x) tag.
+- Tools: work/rewrite_units.py OLD_M OLD_B NEW_M NEW_B + work/rewrite_specs.py (dict {(file,idx): logical Persian template with ⟦k⟧ = k-th tag of the English unit, "_" = ZWNJ}) rebuilds units through textfix.reorder_unit with the same wrap limits as pack3 (چ uses FB7A-D). Edit rewrite_specs.py for the next batch (replace the dict, old specs already applied). work/viewunit.py FILE IDX [zip] shows English and logical Persian of one unit. work/scan_broken.py [zip] lists candidate units (mid-line (0,4)-type tag after an unfinished Persian segment; Tips/ skipped): 17 candidates in v2.1.6, 7 rewritten, the remaining ~11 are NOT confirmed bugs, only candidates: Npc_HatenoVillage025 #22, HighMountain037 #43, Gerudo_Ch_Poison #8, Npc_kokiri002 #0, Goron025 #37, Road_030 #8, Lanayru003 #12, MiniGame_ShieldSurfing #18, TamourPlainHatago_003 #36, GambleTreasureBox #27, Road_026 #6, King_Vagrant006 #3.
+- Glossary check used: Shrine = معبد (386 uses vs 144 "زیارتگاه" in older Poormaz-style text: unified decision still open), Divine Beast = هیولای مقدس.
+- Tested in game: nothing from v2.1.3 onward (Glide, dots, digits, these units).

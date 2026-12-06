@@ -5,8 +5,8 @@ Persian (Farsi) translation of The Legend of Zelda: Breath of the Wild for Wii U
 ## Downloads (`releases/`)
 | File | Use when | Install |
 |---|---|---|
-| `BOTW_Persian_BCML_v2.2.4.zip` | you use BCML (tested: installs and works) | BCML > Mods > Install, pick the zip, Apply. Remove any old `BOTW_Persian` folder from `graphicPacks`. |
-| `BOTW_Persian_v2.1.6.zip` | manual graphic pack, BCML OFF | Extract the `BOTW_Persian` folder into Cemu `graphicPacks`, enable it. |
+| `BOTW_Persian_BCML_v2.2.5.zip` | you use BCML (tested: installs and works) | BCML > Mods > Install, pick the zip, Apply. Remove any old `BOTW_Persian` folder from `graphicPacks`. |
+| `BOTW_Persian_v2.1.7.zip` | manual graphic pack, BCML OFF | Extract the `BOTW_Persian` folder into Cemu `graphicPacks`, enable it. |
 
 Both contain the same translation text. Game files are NOT included.
 
